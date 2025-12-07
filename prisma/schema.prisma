@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// 管理员账户
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// 个人基础信息 (单例模式 usage)
+model Profile {
+  id          String   @id @default(cuid())
+  name        String
+  slogan      String
+  about       String   @db.Text // 支持 Markdown
+  avatarUrl   String
+  resumeUrl   String?
+  email       String
+  githubUrl   String?
+  linkedinUrl String?
+  twitterUrl  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 工作经历
+model Experience {
+  id          String    @id @default(cuid())
+  company     String
+  position    String
+  startDate   DateTime
+  endDate     DateTime? // 空值代表 "至今"
+  description String    @db.Text
+  logoUrl     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// 项目展示
+model Project {
+  id           String   @id @default(cuid())
+  name         String
+  description  String   @db.Text
+  thumbnailUrl String?
+  techTags     Json     // 存储技术标签数组 ["React", "Next.js"]
+  demoUrl      String?
+  repoUrl      String?
+  weight       Int      @default(0) // 权重，用于排序
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// 技能列表 (用于 Marquee 展示)
+model Skill {
+  id        String   @id @default(cuid())
+  name      String
+  icon      String?  // 可以是图标URL或Icon名称
+  displayOrder Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// 访客留言
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  content   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
